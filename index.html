@@ -8,17 +8,49 @@
 :root{--bk:#1A2027;--wh:#FFFFFF;--pu:#625CE4;--pk:#DE409F;--lb:#AFEEFF;--by:#FFF6EE;--lp:#D5D3F8;--lk:#F9ECF4;--lg:#F8F8F8;--yl:#FDD47F;--bl:#3BD5FF;--pl:#F3B9DC;--dp:#4D4C69;--dk:#89195C;--gy:#E0E0E0;--mg:#C0C0C0;--dg:#7E7E7E;--fg:#8B95A3;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'DM Sans',sans-serif;color:var(--bk);background:var(--wh);line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;}
+/* ── Sidebar (shadcn-style) ── */
+:root{--sw:220px;--sw-icon:52px;}
 .shell{display:flex;min-height:100vh;}
-.side{width:220px;background:var(--bk);color:var(--wh);padding:24px 0;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;}
-.side-logo{padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:6px;}
-.side-nav{flex:1;padding:6px 0;}
-.side-nav button{display:flex;align-items:center;gap:8px;width:100%;padding:10px 20px;background:transparent;border:none;color:rgba(255,255,255,.5);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;text-align:left;border-left:3px solid transparent;}
-.side-nav button:hover{color:rgba(255,255,255,.8);background:rgba(255,255,255,.04);}
+.side{width:var(--sw);background:var(--bk);color:var(--wh);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:10;transition:width .25s ease;overflow:hidden;}
+.side.collapsed{width:var(--sw-icon);}
+
+/* header row: logo + trigger */
+.side-header{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 14px;border-bottom:1px solid rgba(255,255,255,.08);gap:8px;min-height:60px;}
+.side-logo{display:flex;align-items:center;overflow:hidden;flex:1;min-width:0;}
+.side-logo svg{flex-shrink:0;transition:opacity .2s;}
+.side.collapsed .side-logo svg{opacity:0;pointer-events:none;}
+
+/* trigger button */
+.side-trigger{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:none;background:transparent;color:rgba(255,255,255,.4);cursor:pointer;border-radius:6px;flex-shrink:0;transition:color .15s,background .15s;}
+.side-trigger:hover{color:#fff;background:rgba(255,255,255,.08);}
+.side-trigger svg{width:16px;height:16px;transition:transform .25s ease;}
+.side.collapsed .side-trigger svg{transform:rotate(180deg);}
+
+/* nav */
+.side-nav{flex:1;padding:8px 6px;overflow:hidden;}
+.side-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;background:transparent;border:none;border-radius:6px;color:rgba(255,255,255,.45);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:color .15s,background .15s;text-align:left;border-left:2px solid transparent;white-space:nowrap;}
+.side-nav button:hover{color:rgba(255,255,255,.9);background:rgba(255,255,255,.06);}
 .side-nav button.on{color:var(--wh);background:rgba(255,255,255,.08);border-left-color:var(--pu);font-weight:600;}
-.side-nav button .icon{font-size:14px;width:20px;text-align:center;}
-.side-foot{padding:14px 20px;border-top:1px solid rgba(255,255,255,.1);font-size:10px;color:rgba(255,255,255,.3);}
-.content{margin-left:220px;flex:1;min-height:100vh;background:var(--wh);}
+.side-nav button .icon{font-size:15px;width:20px;text-align:center;flex-shrink:0;}
+.side-nav button .label{transition:opacity .2s;}
+.side.collapsed .side-nav button .label{opacity:0;pointer-events:none;}
+
+/* footer */
+.side-foot{padding:12px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:10px;color:rgba(255,255,255,.25);white-space:nowrap;overflow:hidden;transition:opacity .2s;}
+.side.collapsed .side-foot{opacity:0;}
+
+/* content area */
+.content{margin-left:var(--sw);flex:1;min-height:100vh;background:var(--wh);transition:margin-left .25s ease;}
+.side.collapsed~.content,.side.collapsed+*+.content{margin-left:var(--sw-icon);}
+
+/* mobile */
 .burger{display:none;position:fixed;top:10px;left:10px;z-index:20;background:var(--bk);color:var(--wh);border:none;border-radius:6px;padding:6px 10px;font-size:16px;cursor:pointer;}
+@media(max-width:700px){
+  .side{transform:translateX(-100%);width:var(--sw)!important;}
+  .side.open{transform:translateX(0);}
+  .content{margin-left:0!important;}
+  .burger{display:block;}
+}
 .ph{background:var(--wh);padding:28px 44px 24px;border-bottom:1px solid var(--gy);}
 .ph h1{font-family:Balgin,sans-serif;font-size:26px;font-weight:700;letter-spacing:-.4px;margin-bottom:3px;}
 .ph p{font-size:13px;color:var(--dg);margin:0;max-width:520px;}
@@ -58,8 +90,9 @@ p{margin-bottom:11px;font-size:14px;}.si{font-size:14px;color:var(--dg);margin-b
 
 <button class="burger" onclick="document.querySelector('.side').classList.toggle('open')">☰</button>
 <div class="shell">
-<nav class="side">
-<div class="side-logo"><svg width="120" height="auto" viewBox="0 0 1200 515" fill="none" xmlns="http://www.w3.org/2000/svg">
+<nav class="side" id="sidebar">
+<div class="side-header">
+<div class="side-logo"><svg width="110" height="auto" viewBox="0 0 1200 515" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g clip-path="url(#clip0_10084_608)">
 <path fill-rule="evenodd" clip-rule="evenodd" d="M195.364 506.812C269.014 506.812 334.144 494.313 379.154 471.587L342.303 361.942C323.42 374.082 300.648 384.483 276.198 392.111C246.794 401.293 216.96 405.945 187.522 405.945C164.011 405.945 140.808 400.512 131.929 398.177C126.809 396.834 122.04 392.024 122.839 385.44C123.419 380.665 126.941 375.837 133.501 375.837C134.757 375.837 136.092 376.013 137.488 376.364C152.901 380.472 170.256 382.552 189.085 382.552C237.652 382.552 278.815 368.551 308.113 342.051C335.426 317.35 350.47 282.976 350.47 245.257C350.47 229.395 347.15 214.429 340.608 200.779C333.951 186.884 324.062 174.612 311.23 164.298L310.247 163.508V158.013L311.029 157.241L356.214 112.588V102.203H189.612C141.098 102.203 99.9963 118.6 70.7598 144.636C57.0417 156.846 46.415 171.391 39.1519 187.849C31.8977 204.308 28.2178 222.215 28.2178 241.087C28.2178 266.148 33.4873 288.427 43.8856 307.299C54.486 326.54 70.1889 341.779 90.5465 352.576L91.9429 353.322V362.582L89.4926 362.758C60.4492 364.812 37.9751 371.141 22.6849 381.56C7.6319 391.822 0 405.866 0 423.308C0 447.579 16.0279 468.014 46.3535 482.41C62.7502 490.187 83.2659 496.209 107.33 500.299C132.781 504.627 162.395 506.821 195.338 506.821L195.364 506.812ZM168.745 230.492C173.979 225.191 181.207 222.268 189.103 222.268C196.998 222.268 204.322 225.278 209.715 230.756C214.958 236.075 217.856 243.08 217.856 250.489C217.856 257.897 214.993 264.612 209.996 269.747C204.709 275.19 197.472 278.183 189.629 278.183C181.787 278.183 174.41 275.172 169.017 269.695C163.765 264.375 160.876 257.37 160.876 249.962C160.876 242.553 163.669 235.645 168.754 230.492H168.745ZM727.288 277.472L728.816 239.797C728.816 216.316 721.254 199.059 706.14 188.034C691.227 177.009 667.418 171.496 634.73 171.496C618.386 171.496 603.368 173.331 589.676 177.009C575.985 180.476 567.308 183.338 563.628 185.585C559.948 187.63 557.19 189.359 555.355 190.79V271.345L562.1 267.36C566.394 264.709 573.332 262.049 582.94 259.398C592.75 256.747 602.964 255.413 613.591 255.413C629.32 255.413 637.189 258.986 637.189 266.131C604.501 267.562 581.614 271.951 568.537 279.298C555.46 286.443 548.926 298.592 548.926 315.752C548.926 344.342 565.78 358.633 599.495 358.633C624.016 358.633 641.888 351.584 653.129 337.495C653.129 339.742 654.051 342.499 655.887 345.764C657.116 348.011 658.846 350.056 661.095 351.891C663.343 353.524 666.812 355.06 671.511 356.482C676.209 357.913 682.541 358.624 690.516 358.624C698.49 358.624 706.965 357.395 715.95 354.946C724.943 352.497 731.275 349.74 734.955 346.677V277.147L727.297 277.454L727.288 277.472ZM642.09 288.497C642.09 291.148 641.273 293.299 639.639 294.931C638.208 296.564 636.162 297.38 633.509 297.38C631.059 297.38 628.916 296.564 627.072 294.931C625.438 293.299 624.622 291.157 624.622 288.497V281.15L642.09 276.252V288.497ZM366.226 355.692H465.388V289.067C465.388 268.518 483.032 255.615 500.719 255.615C522.904 255.615 542.682 270.695 542.682 270.695V190.816C542.682 190.816 523.352 175.499 498.779 175.499C482.716 175.499 460.075 183.662 445.153 204.87H444.161L375.175 178.352H366.217V355.692H366.226ZM1033.86 436.554C1052.66 439.011 1068.2 440.24 1080.51 440.24H1080.53C1106.93 440.24 1129.03 435.992 1146.81 427.495C1164.6 418.998 1177.9 407.253 1186.75 392.278C1195.58 377.303 1200 360.08 1200 340.629V178.957H1112.41V265.156C1112.41 269.852 1111.57 273.934 1109.89 277.401C1108.21 280.869 1105.8 283.607 1102.67 285.617C1099.54 287.628 1095.85 288.637 1091.6 288.637C1087.12 288.637 1083.32 287.628 1080.19 285.617C1077.06 283.607 1074.65 280.869 1072.97 277.401C1071.29 273.934 1070.45 269.747 1070.45 264.823V178.957H982.864V283.607C982.864 299.039 985.71 312.399 991.418 323.687C997.127 334.976 1005.07 343.587 1015.24 349.512C1025.41 355.446 1038.66 358.615 1052.3 358.615C1065.94 358.615 1087.43 355.463 1095.72 352.356C1097.16 351.816 1098.73 351.159 1100.37 350.477C1108.15 347.231 1117.3 343.413 1119.85 348.933C1124.52 359.027 1108.52 364.417 1102.85 366.199C1091.96 369.622 1069.89 374.16 1050.65 374.16C1041.7 374.16 1031.79 373.098 1020.94 370.974C1010.09 368.85 1001.09 366.216 993.93 363.091L989.899 427.828C1000.41 431.19 1015.07 434.087 1033.86 436.554ZM717.768 178.729L807.761 356.087L886.117 356.025L974.082 178.624L877.344 178.729L846.851 239.051L816.245 178.729H717.768Z" fill="white"/>
 <path fill-rule="evenodd" clip-rule="evenodd" d="M599.144 1.35376V128.739C599.144 139.957 601.928 148.331 607.478 153.87C613.178 159.409 622.584 162.174 636.109 162.174C649.634 162.174 660.173 160.682 667.726 157.697V99.0783L663.238 99.3153V1.35376H599.144ZM521.648 130.494V3.10915H585.742V101.071L590.23 100.834V159.453C582.677 162.437 572.138 163.929 558.613 163.929C545.088 163.929 535.682 161.164 529.982 155.625C524.432 150.087 521.648 141.712 521.648 130.494ZM507.974 71.9719L506.788 101.071L506.771 101.079L512.69 100.842V154.554C509.853 156.925 504.961 159.049 498.015 160.945C491.068 162.832 484.525 163.78 478.368 163.78C472.212 163.78 467.32 163.227 463.693 162.121C460.066 161.024 457.387 159.839 455.648 158.575C453.909 157.153 452.574 155.582 451.626 153.843C450.203 151.315 449.492 149.191 449.492 147.453C440.815 158.338 427 163.78 408.065 163.78C382.026 163.78 369.01 152.737 369.01 130.652C369.01 117.398 374.06 108.014 384.16 102.493C394.259 96.8134 411.938 93.4251 437.188 92.3191C437.188 86.7978 431.119 84.0415 418.964 84.0415C410.762 84.0415 402.875 85.0598 395.296 87.1138C387.875 89.1678 382.509 91.2131 379.198 93.2671L373.99 96.3394V34.1128C375.412 33.0068 377.547 31.6725 380.383 30.0925C383.22 28.3545 389.93 26.1424 400.504 23.4652C411.078 20.6299 422.67 19.2079 435.3 19.2079C460.549 19.2079 478.93 23.4739 490.453 31.9885C502.134 40.5031 507.974 53.8367 507.974 71.9719ZM439.085 114.554C440.349 113.29 440.982 111.639 440.982 109.585H440.973V100.123L427.483 103.906V109.585C427.483 111.639 428.116 113.29 429.38 114.554C430.803 115.818 432.454 116.45 434.351 116.45C436.397 116.45 437.978 115.818 439.085 114.554ZM747.76 130.354C747.76 148.955 732.673 164.035 714.062 164.035C695.451 164.035 680.364 148.955 680.364 130.354C680.364 111.752 695.451 96.6729 714.062 96.6729C732.673 96.6729 747.76 111.752 747.76 130.354Z" fill="#AFEEFF"/>
@@ -70,11 +103,15 @@ p{margin-bottom:11px;font-size:14px;}.si{font-size:14px;color:var(--dg);margin-b
 </clipPath>
 </defs>
 </svg></div>
+<button class="side-trigger" onclick="toggleSidebar()" aria-label="Toggle sidebar">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9-3 3 3 3"/></svg>
+</button>
+</div>
 <div class="side-nav">
-<button class="on" onclick="go('about',this)"><span class="icon">🏠</span> About Us</button>
-<button onclick="go('brand',this)"><span class="icon">🎨</span> Our Brand</button>
-<button onclick="go('playbook',this)"><span class="icon">📘</span> Playbook</button>
-<button onclick="go('resources',this)"><span class="icon">📦</span> Resources</button>
+<button class="on" onclick="go('about',this)"><span class="icon">🏠</span><span class="label"> About Us</span></button>
+<button onclick="go('brand',this)"><span class="icon">🎨</span><span class="label"> Our Brand</span></button>
+<button onclick="go('playbook',this)"><span class="icon">📘</span><span class="label"> Playbook</span></button>
+<button onclick="go('resources',this)"><span class="icon">📦</span><span class="label"> Resources</span></button>
 </div>
 <div class="side-foot">© All Gravy · Brand Guide v1</div>
 </nav>
@@ -234,6 +271,15 @@ p{margin-bottom:11px;font-size:14px;}.si{font-size:14px;color:var(--dg);margin-b
 </div>
 
 <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+function toggleSidebar(){
+  const s=document.getElementById('sidebar');
+  const c=document.querySelector('.content');
+  s.classList.toggle('collapsed');
+  c.style.marginLeft=s.classList.contains('collapsed')?'var(--sw-icon)':'var(--sw)';
+  localStorage.setItem('sb',s.classList.contains('collapsed')?'1':'0');
+}
+// restore state
+(function(){if(localStorage.getItem('sb')==='1'){const s=document.getElementById('sidebar');if(s){s.classList.add('collapsed');document.querySelector('.content').style.marginLeft='var(--sw-icon)';}}})();
 function go(n,b){
   document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
   document.querySelectorAll('.side-nav button').forEach(x=>x.classList.remove('on'));
